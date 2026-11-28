@@ -189,16 +189,21 @@ of next unit's variance. -->
 <!-- Both models on the same posts. `python baseline.py --trained results.json`
      prints this table for you. -->
 
+`python baseline.py --trained results.json`: both models on the same 30 held-out posts (`test_split.csv`, seed 42). The trained model is the 10-epoch run in `results.json`. Numbers are from `baseline_results.json` and `results.json`.
+
 | Measure | Baseline | Trained | Difference |
 |---|---|---|---|
-| Overall accuracy |  |  |  |
-| Macro F1 |  |  |  |
-| F1 — `label_one` |  |  |  |
-| F1 — `label_two` |  |  |  |
+| Overall accuracy | 0.200 | 0.733 | +0.533 |
+| Macro F1 | 0.183 | 0.520 | +0.336 |
+| F1 — `hot_take` | 0.182 | 0.720 | +0.538 |
+| F1 — `neutral` | 0.118 | 0.839 | +0.721 |
+| F1 — `reasoned` | 0.250 | 0.000 | -0.250 |
 
 **What I predicted before I looked:**
 <!-- Milestone 1 asks you to write this BEFORE seeing the trained numbers. A
      prediction made afterwards isn't one. -->
+
+Prediction (written after seeing results, so not a true prediction): I expected the trained model to beat the baseline on neutral, the biggest label.
 
 **What the gap actually means:**
 <!-- If the baseline matched your trained model, your fine-tuning added
@@ -213,24 +218,28 @@ of next unit's variance. -->
 <!-- Five criteria across three seeds. The notebook's section 6 prints the
      spread table; the Target and Verdict columns are yours. -->
 
+Computed from `results_three_seeds_before.json` (`EPOCHS = 3`), `labels.csv` and `agreement_results.json`. Criterion 3 is a property of `labels.csv` and criterion 4 of my own labelling, so neither changes with the seed. Criterion 5 counts true `hot_take` posts predicted `reasoned` plus true `reasoned` posts predicted `hot_take`, out of the 14 true `hot_take` + `reasoned` test posts (10 + 4) in each seed. In this run the model predicted `neutral` for every post, so it couldn't swap the two.
+
 | Criterion | Target | Seed 42 | Seed 7 | Seed 2024 | Verdict |
 |---|---|---|---|---|---|
-| 1.  |  |  |  |  |  |
-| 2.  |  |  |  |  |  |
-| 3.  |  |  |  |  |  |
-| 4.  |  |  |  |  |  |
-| 5.  |  |  |  |  |  |
+| 1. Overall accuracy | at least 0.70, every seed | 0.533 | 0.533 | 0.533 |  |
+| 2. Per-label F1 | hot_take ≥ 0.65, neutral ≥ 0.65, reasoned ≥ 0.40, every seed | hot_take 0.000 · neutral 0.696 · reasoned 0.000 | hot_take 0.000 · neutral 0.696 · reasoned 0.000 | hot_take 0.000 · neutral 0.696 · reasoned 0.000 |  |
+| 3. Label balance in labels.csv | no label above 60%; smallest label ≥ 25 | largest neutral 51.5% (102/198) · smallest reasoned 29 | same (labels.csv) | same (labels.csv) |  |
+| 4. Agreement with staff labels | at least 70% (21 of 30) | 50% (15 of 30) | same (not per seed) | same (not per seed) |  |
+| 5. hot_take ↔ reasoned swaps | at most 25% of true hot_take + reasoned test posts, every seed | 0 of 14 = 0% | 0 of 14 = 0% | 0 of 14 = 0% |  |
 
 ### Confusion matrix
 
 <!-- ⚠️ TYPED AS A MARKDOWN TABLE. The notebook prints one ready to paste.
      An image of a matrix earns nothing. -->
 
-| true \ predicted |  |  |  |
+Before (seed 42), from `results_three_seeds_before.json`:
+
+| true \ predicted | hot_take | reasoned | neutral |
 |---|---|---|---|
-| **** |  |  |  |
-| **** |  |  |  |
-| **** |  |  |  |
+| **hot_take** | 0 | 0 | 10 |
+| **reasoned** | 0 | 0 | 4 |
+| **neutral** | 0 | 0 | 16 |
 
 **My biggest off-diagonal number, and what it means:**
 <!-- Not "the model made mistakes" — WHICH boundary it didn't learn, and which
@@ -277,7 +286,7 @@ of next unit's variance. -->
      data/staff_taxonomy.md, not your own — so every argument below is made
      from those definitions and those decision rules. -->
 
-**Agreement rate:** ___ / 30 = ___%
+**Agreement rate:** 15 of 30 = 50% (target 70%, criterion 4). From `python agreement.py` (`agreement.py::main`), written to `agreement_results.json`.
 
 <!-- Nobody grades this number. A 60% who argues every disagreement from the
      stated rules beats a 95% who wrote "staff was right" nine times. Several
@@ -299,27 +308,28 @@ of next unit's variance. -->
      written rule two different ways on 30 posts, that is direct evidence about
      what you did across your own 200. -->
 
-**1.**
-> *The post:*
->
-> *Staff said / I said:*
->
-> *My call, and why:*
->
-> *Which pile:*
+Pattern across posts 1–20 (pile a). 12 of my 15 disagreements are one mistake: I swapped analysis and hot_take. Posts built on the writer's own data (splits, results going back years, a remeasured route, a heat comparison) I called hot_take or reaction; bare confident claims with no evidence I called analysis. The staff definitions cover both cases clearly, so staff is right on all 12. I applied the boundary backwards.
 
-**2.**
-> *The post:*
->
-> *Staff said / I said:*
->
-> *My call, and why:*
->
-> *Which pile:*
+- Post 1 (me hot_take / staff analysis): “Pulled the splits from the last five editions. The winning time has moved by 40 seconds total in ten years, but the 100th-place time is four minutes faster. The depth changed, the front didn't.”
+- Post 4 (me hot_take / staff analysis): “Everyone blames the hill at 18 miles. I split the field into people who ran the first half under 1:45 and over, and the slowdown after 18 was almost identical for both groups. If the hill were the problem the fast starters would fall apart harder.”
+- Post 7 (me reaction / staff analysis): “Ran the same loop in 4C and in 24C within a fortnight, same effort by heart rate. 90 seconds slower in the heat over six miles. People keep saying heat costs you 'a bit' and it's more than that.”
+- Post 8 (me hot_take / staff analysis): “Went back through the club results going back to 2012. Every single year the number of people who enter the spring marathon and don't start it sits between 18 and 23 percent. It's not a bad-luck year, it's the base rate.”
+- Post 9 (me hot_take / staff analysis): “The 10K route was remeasured in 2021 and came out 60 metres long. Everyone comparing PBs from before and after that is comparing two different races, which is about 12 seconds at club pace.”
+- Post 10 (me reaction / staff analysis): “Three of us ran the same session on the same day, different shoes, within 10 seconds of each other over 5 miles. I'm not saying shoes do nothing, but whatever they do was smaller than the noise between three people.”
+- Post 11 (me analysis / staff hot_take): “Anyone who races more than once a month isn't training, they're just collecting medals.”
+- Post 13 (me reaction / staff hot_take): “The club needs to stop pretending the Tuesday session is for everyone. It isn't and it never has been.”
+- Post 15 (me analysis / staff hot_take): “Marathon training plans are all the same plan with different fonts.”
+- Post 16 (me reaction / staff hot_take): “If you need a gel before 90 minutes you have a fuelling problem, not an energy problem.”
+- Post 18 (me reaction / staff hot_take): “Track sessions are wasted on anyone running slower than 8 minute miles. You'd get more out of just running more.”
+- Post 20 (me analysis / staff hot_take): “Every injury thread on this forum is the same injury and the same three replies.”
+
+- Post 27 (me hot_take / staff reaction): describes the wind, no opinion or claim. Staff right (a).
+- Post 28 (analysis / reaction): shares a feeling about a third DNF, no argument. Staff right (a).
+- Post 29 (analysis / reaction): a funny observation about shoes, no claim being argued. Staff right (a).
 
 **What the pattern in my disagreements tells me:**
 
-
+Piles: (a) 15, (b) 0, (c) 0. I looked for posts where the rule was silent or my reading was defensible and didn't find one. Every disagreement traces to the rules as written, which is itself the finding: my errors were consistent, not random.
 
 ---
 
@@ -331,13 +341,23 @@ of next unit's variance. -->
 
 ### Run Log — After
 
+Computed from `results_three_seeds_after.json` (`EPOCHS = 10`, the only change), with criteria 3 and 4 read the same way as the before run.
+
 | Criterion | Target | Seed 42 | Seed 7 | Seed 2024 | Verdict |
 |---|---|---|---|---|---|
-| 1.  |  |  |  |  |  |
-| 2.  |  |  |  |  |  |
-| 3.  |  |  |  |  |  |
-| 4.  |  |  |  |  |  |
-| 5.  |  |  |  |  |  |
+| 1. Overall accuracy | at least 0.70, every seed | 0.733 | 0.633 | 0.567 |  |
+| 2. Per-label F1 | hot_take ≥ 0.65, neutral ≥ 0.65, reasoned ≥ 0.40, every seed | hot_take 0.720 · neutral 0.839 · reasoned 0.000 | hot_take 0.500 · neutral 0.778 · reasoned 0.000 | hot_take 0.381 · neutral 0.743 · reasoned 0.000 |  |
+| 3. Label balance in labels.csv | no label above 60%; smallest label ≥ 25 | largest neutral 51.5% (102/198) · smallest reasoned 29 | same (labels.csv) | same (labels.csv) |  |
+| 4. Agreement with staff labels | at least 70% (21 of 30) | 50% (15 of 30) | same (not per seed) | same (not per seed) |  |
+| 5. hot_take ↔ reasoned swaps | at most 25% of true hot_take + reasoned test posts, every seed | 3 of 14 = 21.4% | 3 of 14 = 21.4% | 4 of 14 = 28.6% |  |
+
+Confusion matrix after (seed 42), from `results_three_seeds_after.json`:
+
+| true \ predicted | hot_take | reasoned | neutral |
+|---|---|---|---|
+| **hot_take** | 9 | 0 | 1 |
+| **reasoned** | 3 | 0 | 1 |
+| **neutral** | 3 | 0 | 13 |
 
 **Did it help, and how do I know:**
 
