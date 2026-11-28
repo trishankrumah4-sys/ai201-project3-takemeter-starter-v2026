@@ -40,8 +40,7 @@
 ## What This Does
 
 
-
-
+TakeMeter classifies NFL posts from Bluesky into three labels: `hot_take` (a confident opinion with no reason given), `reasoned` (an opinion backed by a reason, stat or comparison) and `neutral` (news, scores, links and other posts with no real opinion). It's a fine-tuned `distilbert-base-uncased` model trained on 198 posts I labelled, and it's compared against a zero-shot baseline (`facebook/bart-large-mnli`, run by `baseline.py` with my label definitions) on the same held-out posts.
 
 ---
 
@@ -94,45 +93,49 @@ The Bills are one of those teams where the regular-season record doesn’t tell 
 <!-- Where you collected from, how you labelled, your counts, and three hard
      cases. -->
 
-**Where the posts came from:**
+**Where the posts came from:** 200 public posts from Bluesky (every `url` in `nfl_posts_labeled.csv` is on `bsky.app`), from 177 different accounts, posted between 21 September and 15 November 2026. `labels.csv` uses 198 of them, so 2 of the 200 aren't in it. Why those 2 were left out: TODO (Trisha). The search terms used to collect them: TODO (Trisha).
 
 **How I labelled them:** <!-- Cold first? Pre-labelled with AI and corrected?
 Say so plainly — the disclosure is required, not penalised. -->
 
 **Counts per label:**
 
+From `labels.csv`:
+
 | Label | Count | Share |
 |---|---|---|
-|  |  |  |
-|  |  |  |
-|  |  |  |
-| **Total** |  | 100% |
+| `neutral` | 102 | 51.5% |
+| `hot_take` | 67 | 33.8% |
+| `reasoned` | 29 | 14.6% |
+| **Total** | 198 | 100% |
 
 **Three hard cases**
 
 <!-- Any post that made you pause: what it was, which two labels it could have
      been, and what you chose. These are worth more than the easy 190. -->
 
-**1.**
-> *The post:*
->
-> *Could have been:*
->
-> *I chose, because:*
+These three are from the 20 posts I labelled cold, and all three sit on the `reasoned` / `hot_take` boundary.
 
-**2.**
-> *The post:*
+**1.** (`labels.csv` line 51, labelled cold)
+> *The post:* There’s a lot of different ways to win a football game. Lamar Jackson is the most overrated player in the NFL.
 >
-> *Could have been:*
+> *Could have been:* `reasoned` or `hot_take`
 >
-> *I chose, because:*
+> *I chose, because:* `reasoned`. Why it was hard: TODO (Trisha)
 
-**3.**
-> *The post:*
+**2.** (`labels.csv` line 55, labelled cold)
+> *The post:* lol. The opposite is true. Teams like Philly and Baltimore need to admit the overrated their QBs and start building an exit strategy. Both guys are not good passers of the football, which tends to be important for an nfl QB.
 >
-> *Could have been:*
+> *Could have been:* `reasoned` or `hot_take`
 >
-> *I chose, because:*
+> *I chose, because:* `reasoned`. Why it was hard: TODO (Trisha)
+
+**3.** (`labels.csv` line 63, labelled cold)
+> *The post:* All my love to you. And I love Eugene (and saw two great Biscuits shows there - 5/7/01, 10/31/01).  But Phyllis Rivers II is the most overrated player in the NFL. Sorry. Can't get on board for all the media fawning over his choking ass.
+>
+> *Could have been:* `reasoned` or `hot_take`
+>
+> *I chose, because:* `reasoned`. Why it was hard: TODO (Trisha)
 
 ---
 
@@ -140,17 +143,25 @@ Say so plainly — the disclosure is required, not penalised. -->
 
 <!-- Your starting model, your settings, and anything you changed and why. -->
 
-**Base model:**
+**Base model:** `distilbert-base-uncased` (`BASE_MODEL` in `takemeter.ipynb`), fine-tuned for 3-label sequence classification.
 
-**Settings:** <!-- epochs, learning rate, batch size, seed -->
+**Settings:** <!-- epochs, learning rate, batch size, seed --> `EPOCHS = 10` after the improvement (3 before), learning rate `2e-5`, batch size `16`, `MAX_LENGTH = 128` tokens, seeds 42, 7 and 2024 for the three-seed runs (42 for `results.json`). Trained on `mps` (Apple Silicon GPU), recorded in every results file.
 
-**Anything I changed from the defaults, and why:**
+**Anything I changed from the defaults, and why:** `EPOCHS` from 3 to 10, as the unit 6 improvement. The 3-epoch model predicted `neutral` for every post while validation loss was still falling (see The Improvement). Learning rate, batch size and max length are the notebook's defaults.
 
 **Split sizes:** <!-- train / val / test, and per-label counts in the test
 split. If a label had fewer than about 8 in test, say so — it explains a lot
 of next unit's variance. -->
 
+70 / 15 / 15, stratified by label (notebook section 3, seed 42): train 138, val 30, test 30.
 
+| Label | Train | Val | Test |
+|---|---|---|---|
+| `hot_take` | 47 | 10 | 10 |
+| `reasoned` | 20 | 5 | 4 |
+| `neutral` | 71 | 15 | 16 |
+
+`reasoned` has only 4 posts in the test split, under the roughly 8 the template warns about, so its F1 can swing a lot between seeds.
 
 ---
 
@@ -202,6 +213,8 @@ Prediction (written after seeing results, so not a true prediction): I expected 
 **What the gap actually means:**
 <!-- If the baseline matched your trained model, your fine-tuning added
      nothing — and that is a real finding, not a failure. Say it plainly. -->
+
+The trained model beats the baseline on accuracy (0.733 vs 0.200) and on hot_take and neutral, mostly by learning the common labels. The baseline still beats it on reasoned (0.250 vs 0.000): my definitions alone let a general model find some reasoned posts, which my 29 training examples didn't teach the fine-tuned model.
 
 
 
