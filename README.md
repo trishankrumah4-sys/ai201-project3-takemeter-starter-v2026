@@ -163,17 +163,11 @@ of next unit's variance. -->
      workflow and disclosing it costs you nothing. Not disclosing it is the
      problem. -->
 
-**Moment 1**
+**Moment 1:** I asked Claude Code to show the 20 broken cold-label posts one at a time without suggesting labels; every label is mine.
 
-- *What I asked for:*
-- *What came back:*
-- *What I changed:*
+**Moment 2:** Claude Code ran the notebook, the three seeds and baseline.py, restored results.json when section 5 overwrote it, and flagged that 'stable' across seeds was really 'always neutral'.
 
-**Moment 2**
-
-- *What I asked for:*
-- *What came back:*
-- *What I changed:*
+**Moment 3:** after agreement.py, Claude grouped my 15 disagreements so I could see the pattern; I made each call. Claude drafted the wording of my diagnoses from my verdicts and results.
 
 **Pre-labelling disclosure:**
 
@@ -222,11 +216,11 @@ Computed from `results_three_seeds_before.json` (`EPOCHS = 3`), `labels.csv` and
 
 | Criterion | Target | Seed 42 | Seed 7 | Seed 2024 | Verdict |
 |---|---|---|---|---|---|
-| 1. Overall accuracy | at least 0.70, every seed | 0.533 | 0.533 | 0.533 |  |
-| 2. Per-label F1 | hot_take ≥ 0.65, neutral ≥ 0.65, reasoned ≥ 0.40, every seed | hot_take 0.000 · neutral 0.696 · reasoned 0.000 | hot_take 0.000 · neutral 0.696 · reasoned 0.000 | hot_take 0.000 · neutral 0.696 · reasoned 0.000 |  |
-| 3. Label balance in labels.csv | no label above 60%; smallest label ≥ 25 | largest neutral 51.5% (102/198) · smallest reasoned 29 | same (labels.csv) | same (labels.csv) |  |
-| 4. Agreement with staff labels | at least 70% (21 of 30) | 50% (15 of 30) | same (not per seed) | same (not per seed) |  |
-| 5. hot_take ↔ reasoned swaps | at most 25% of true hot_take + reasoned test posts, every seed | 0 of 14 = 0% | 0 of 14 = 0% | 0 of 14 = 0% |  |
+| 1. Overall accuracy | at least 0.70, every seed | 0.533 | 0.533 | 0.533 | **MISSED** |
+| 2. Per-label F1 | hot_take ≥ 0.65, neutral ≥ 0.65, reasoned ≥ 0.40, every seed | hot_take 0.000 · neutral 0.696 · reasoned 0.000 | hot_take 0.000 · neutral 0.696 · reasoned 0.000 | hot_take 0.000 · neutral 0.696 · reasoned 0.000 | **MISSED** |
+| 3. Label balance in labels.csv | no label above 60%; smallest label ≥ 25 | largest neutral 51.5% (102/198) · smallest reasoned 29 | same (labels.csv) | same (labels.csv) | **MET** |
+| 4. Agreement with staff labels | at least 70% (21 of 30) | 50% (15 of 30) | same (not per seed) | same (not per seed) | **MISSED** |
+| 5. hot_take ↔ reasoned swaps | at most 25% of true hot_take + reasoned test posts, every seed | 0 of 14 = 0% | 0 of 14 = 0% | 0 of 14 = 0% | **MET** |
 
 ### Confusion matrix
 
@@ -246,6 +240,7 @@ Before (seed 42), from `results_three_seeds_before.json`:
      direction. "7 real analysis posts were called hot_take and only 3 went the
      other way" is a direction, not just an error rate. -->
 
+After (seed 42): 3 of 4 real reasoned posts predicted hot_take, and 0 the other way. That direction matches my agreement check: I don't draw the evidence-vs-opinion line consistently, so the model learned that opinions are hot_take whether or not they give a reason.
 
 
 ---
@@ -257,11 +252,11 @@ Before (seed 42), from `results_three_seeds_before.json`:
 
 | # | Criterion | Target | Verdict | How I decided |
 |---|---|---|---|---|
-| 1 |  |  |  |  |
-| 2 |  |  |  |  |
-| 3 |  |  |  |  |
-| 4 |  |  |  |  |
-| 5 |  |  |  |  |
+| 1 | Overall accuracy | at least 0.70, every seed | Before MISSED · After MISSED | before 0.533 on all three seeds; after 0.733 / 0.633 / 0.567 |
+| 2 | Per-label F1 | hot_take ≥ 0.65, neutral ≥ 0.65, reasoned ≥ 0.40, every seed | Before MISSED · After MISSED | reasoned F1 0.000 on every seed, before and after |
+| 3 | Label balance in labels.csv | no label above 60%; smallest ≥ 25 | MET | largest neutral 51.5%; smallest reasoned 29 |
+| 4 | Agreement with staff labels | at least 70% | MISSED | 15 of 30 = 50% (`agreement_results.json`) |
+| 5 | hot_take ↔ reasoned swaps | at most 25%, every seed | Before MET (hollow) · After MISSED | before 0% on every seed; after 21.4% / 21.4% / 28.6% |
 
 **Diagnoses**
 
@@ -274,6 +269,12 @@ Before (seed 42), from `results_three_seeds_before.json`:
      have that can tell a LABELLING problem from a MODEL problem, and this
      section is graded on whether you used it that way. -->
 
+- C1 MISSED (before 0.533; after 0.733/0.633/0.567). Before, the model predicted neutral for every post, so accuracy equaled the neutral share of the test set. After, two seeds fell under 0.70, and accuracy swung 0.167 across seeds: 198 rows is too few for a stable number.
+- C2 MISSED. reasoned F1 was 0.000 on every seed before and after: the model never predicts it. Cause: too few examples (29 total, 4 per test split) plus a boundary I labeled inconsistently. Evidence: my agreement check found 12 of 15 disagreements on the evidence-vs-opinion line, and after training 3 of 4 real reasoned posts were called hot_take.
+- C3 MET. Largest label neutral 51.5%, smallest reasoned 29. Honest note: 29 passes my target of 25 but is still too few for the model to learn reasoned, so the target was set too low.
+- C4 MISSED (50%). My labeling, not the model: I applied the evidence-vs-opinion boundary loosely (see Agreement Report).
+- C5 before MET only because the model predicted neutral for everything, so it couldn't swap anything; that pass is hollow. After MISSED (seed 2024: 28.6%). Same boundary: reasoned posts go to hot_take, one direction only.
+- Pattern: C2, C4 and C5 are one problem: the reasoned/hot_take boundary in my labels, made worse by how thin reasoned is.
 
 
 ---
@@ -308,20 +309,32 @@ Before (seed 42), from `results_three_seeds_before.json`:
      written rule two different ways on 30 posts, that is direct evidence about
      what you did across your own 200. -->
 
-Pattern across posts 1–20 (pile a). 12 of my 15 disagreements are one mistake: I swapped analysis and hot_take. Posts built on the writer's own data (splits, results going back years, a remeasured route, a heat comparison) I called hot_take or reaction; bare confident claims with no evidence I called analysis. The staff definitions cover both cases clearly, so staff is right on all 12. I applied the boundary backwards.
+Pattern (pile a). 12 of my 15 disagreements trace to one boundary: evidence versus opinion. Posts where the writer brings their own data (posts 1, 4, 7, 8, 9, 10) I called hot_take or reaction; staff called them analysis. Bare confident claims with no evidence (posts 11, 13, 15, 16, 18, 20) I called analysis or reaction; staff called them hot_take. Seven are straight analysis↔hot_take swaps (1, 4, 8, 9, 11, 15, 20); five involve reaction (7, 10, 13, 16, 18). The staff rules cover all 12, so staff is right on each, and I applied the boundary loosely.
 
 - Post 1 (me hot_take / staff analysis): “Pulled the splits from the last five editions. The winning time has moved by 40 seconds total in ten years, but the 100th-place time is four minutes faster. The depth changed, the front didn't.”
+  Call: staff right (a). Cites splits from five editions.
 - Post 4 (me hot_take / staff analysis): “Everyone blames the hill at 18 miles. I split the field into people who ran the first half under 1:45 and over, and the slowdown after 18 was almost identical for both groups. If the hill were the problem the fast starters would fall apart harder.”
+  Call: staff right (a). Splits the field to test the hill claim.
 - Post 7 (me reaction / staff analysis): “Ran the same loop in 4C and in 24C within a fortnight, same effort by heart rate. 90 seconds slower in the heat over six miles. People keep saying heat costs you 'a bit' and it's more than that.”
+  Call: staff right (a). Compares the same loop at two temperatures by heart rate.
 - Post 8 (me hot_take / staff analysis): “Went back through the club results going back to 2012. Every single year the number of people who enter the spring marathon and don't start it sits between 18 and 23 percent. It's not a bad-luck year, it's the base rate.”
+  Call: staff right (a). Uses club results back to 2012 as a base rate.
 - Post 9 (me hot_take / staff analysis): “The 10K route was remeasured in 2021 and came out 60 metres long. Everyone comparing PBs from before and after that is comparing two different races, which is about 12 seconds at club pace.”
+  Call: staff right (a). Explains a 60 m remeasurement and its effect.
 - Post 10 (me reaction / staff analysis): “Three of us ran the same session on the same day, different shoes, within 10 seconds of each other over 5 miles. I'm not saying shoes do nothing, but whatever they do was smaller than the noise between three people.”
+  Call: staff right (a). Uses three runners, same session, different shoes, as evidence.
 - Post 11 (me analysis / staff hot_take): “Anyone who races more than once a month isn't training, they're just collecting medals.”
+  Call: staff right (a). Sweeping claim, no evidence.
 - Post 13 (me reaction / staff hot_take): “The club needs to stop pretending the Tuesday session is for everyone. It isn't and it never has been.”
+  Call: staff right (a). Confident claim, no reason.
 - Post 15 (me analysis / staff hot_take): “Marathon training plans are all the same plan with different fonts.”
+  Call: staff right (a). Mocking generalization, no evidence.
 - Post 16 (me reaction / staff hot_take): “If you need a gel before 90 minutes you have a fuelling problem, not an energy problem.”
+  Call: staff right (a). Confident rule about gels, no evidence.
 - Post 18 (me reaction / staff hot_take): “Track sessions are wasted on anyone running slower than 8 minute miles. You'd get more out of just running more.”
+  Call: staff right (a). Absolute claim about track sessions, no evidence.
 - Post 20 (me analysis / staff hot_take): “Every injury thread on this forum is the same injury and the same three replies.”
+  Call: staff right (a). Mocking generalization about the forum.
 
 - Post 27 (me hot_take / staff reaction): describes the wind, no opinion or claim. Staff right (a).
 - Post 28 (analysis / reaction): shares a feeling about a third DNF, no argument. Staff right (a).
@@ -335,9 +348,9 @@ Piles: (a) 15, (b) 0, (c) 0. I looked for posts where the rule was silent or my 
 
 ## The Improvement
 
-**What I changed:**
+**What I changed:** EPOCHS 3 → 10, one change.
 
-**Which diagnosis pointed at it:**
+**Which diagnosis pointed at it:** Why: the before run predicted neutral for every post on every seed, so the model hadn't learned anything beyond the majority label. Validation loss was still falling at epoch 3, which points at training, not labels.
 
 ### Run Log — After
 
@@ -345,11 +358,11 @@ Computed from `results_three_seeds_after.json` (`EPOCHS = 10`, the only change),
 
 | Criterion | Target | Seed 42 | Seed 7 | Seed 2024 | Verdict |
 |---|---|---|---|---|---|
-| 1. Overall accuracy | at least 0.70, every seed | 0.733 | 0.633 | 0.567 |  |
-| 2. Per-label F1 | hot_take ≥ 0.65, neutral ≥ 0.65, reasoned ≥ 0.40, every seed | hot_take 0.720 · neutral 0.839 · reasoned 0.000 | hot_take 0.500 · neutral 0.778 · reasoned 0.000 | hot_take 0.381 · neutral 0.743 · reasoned 0.000 |  |
-| 3. Label balance in labels.csv | no label above 60%; smallest label ≥ 25 | largest neutral 51.5% (102/198) · smallest reasoned 29 | same (labels.csv) | same (labels.csv) |  |
-| 4. Agreement with staff labels | at least 70% (21 of 30) | 50% (15 of 30) | same (not per seed) | same (not per seed) |  |
-| 5. hot_take ↔ reasoned swaps | at most 25% of true hot_take + reasoned test posts, every seed | 3 of 14 = 21.4% | 3 of 14 = 21.4% | 4 of 14 = 28.6% |  |
+| 1. Overall accuracy | at least 0.70, every seed | 0.733 | 0.633 | 0.567 | **MISSED** |
+| 2. Per-label F1 | hot_take ≥ 0.65, neutral ≥ 0.65, reasoned ≥ 0.40, every seed | hot_take 0.720 · neutral 0.839 · reasoned 0.000 | hot_take 0.500 · neutral 0.778 · reasoned 0.000 | hot_take 0.381 · neutral 0.743 · reasoned 0.000 | **MISSED** |
+| 3. Label balance in labels.csv | no label above 60%; smallest label ≥ 25 | largest neutral 51.5% (102/198) · smallest reasoned 29 | same (labels.csv) | same (labels.csv) | **MET** |
+| 4. Agreement with staff labels | at least 70% (21 of 30) | 50% (15 of 30) | same (not per seed) | same (not per seed) | **MISSED** |
+| 5. hot_take ↔ reasoned swaps | at most 25% of true hot_take + reasoned test posts, every seed | 3 of 14 = 21.4% | 3 of 14 = 21.4% | 4 of 14 = 28.6% | **MISSED** |
 
 Confusion matrix after (seed 42), from `results_three_seeds_after.json`:
 
@@ -364,6 +377,7 @@ Confusion matrix after (seed 42), from `results_three_seeds_after.json`:
 <!-- If it didn't, say so. Relabelling that didn't help is a genuinely
      interesting result and earns full credit. -->
 
+Did it help: partly. Macro F1 rose on every seed (0.232 → 0.375–0.520) and hot_take went from 0 to 0.38–0.72, but reasoned stayed at 0, accuracy still missed on two seeds, and C5 went from a hollow pass to a real miss once the model started predicting hot_take.
 
 
 ---
@@ -372,11 +386,14 @@ Confusion matrix after (seed 42), from `results_three_seeds_after.json`:
 
 <!-- For each criterion still missed: what you'd do, and why you stopped. -->
 
+C2/C5: I'd relabel the reasoned/hot_take boundary in labels.csv using one written rule (a reason or stat that supports the claim = reasoned) and add 30 more reasoned posts. C1: more data overall, since 198 rows gives a 0.17 swing across seeds. C4: re-read my own taxonomy against the staff rules before labeling. I stopped because the unit allows one change, and I used it on training.
 
 
 **The gap between what I meant my labels to capture and what the model
 learned:**
 <!-- Two sentences. Your confusion matrix is the evidence. -->
+
+I meant reasoned to capture an opinion backed by a reason; the model learned that confident opinions are hot_take regardless of the reason. The confusion matrix shows it: 3 of 4 reasoned posts went to hot_take and none went the other way.
 
 
 
