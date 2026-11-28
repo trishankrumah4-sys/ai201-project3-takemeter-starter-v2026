@@ -122,21 +122,21 @@ These three are from the 20 posts I labelled cold, and all three sit on the `rea
 >
 > *Could have been:* `reasoned` or `hot_take`
 >
-> *I chose, because:* `reasoned`. Why it was hard: TODO (Trisha)
+> *I chose, because:* `reasoned`. Why it was hard: It starts like an argument ("lots of ways to win") but never gives a reason Lamar is overrated. Rereading it, my own definition points to hot_take, not reasoned.
 
 **2.** (`labels.csv` line 55, labelled cold)
 > *The post:* lol. The opposite is true. Teams like Philly and Baltimore need to admit the overrated their QBs and start building an exit strategy. Both guys are not good passers of the football, which tends to be important for an nfl QB.
 >
 > *Could have been:* `reasoned` or `hot_take`
 >
-> *I chose, because:* `reasoned`. Why it was hard: TODO (Trisha)
+> *I chose, because:* `reasoned`. Why it was hard: Mocking tone ("lol"), but it gives a real reason: "not good passers… which tends to be important for a QB." Reasoned fits.
 
 **3.** (`labels.csv` line 63, labelled cold)
 > *The post:* All my love to you. And I love Eugene (and saw two great Biscuits shows there - 5/7/01, 10/31/01).  But Phyllis Rivers II is the most overrated player in the NFL. Sorry. Can't get on board for all the media fawning over his choking ass.
 >
 > *Could have been:* `reasoned` or `hot_take`
 >
-> *I chose, because:* `reasoned`. Why it was hard: TODO (Trisha)
+> *I chose, because:* `reasoned`. Why it was hard: Long and personal, which made it feel considered, but the only "reason" is an insult. By my definition it's hot_take. This is the same boundary I applied loosely in the agreement check.
 
 ---
 
