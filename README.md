@@ -181,7 +181,7 @@ of next unit's variance. -->
 
 **Moment 3:** after agreement.py, Claude grouped my 15 disagreements so I could see the pattern; I made each call. Claude drafted the wording of my diagnoses from my verdicts and results.
 
-**Pre-labelling disclosure:** No AI pre-labelled my data. I labelled all 198 posts in labels.csv myself. The note column marks 178 as 'pre-labelled' (my first labelling pass) and 20 as 'cold' (labelled later in a separate pass). Claude Code only displayed the 20 cold posts one at a time and wrote my typed label to the file; it never suggested a label. In my note column, 'pre-labelled' means my own first pass, not a model suggesting labels, which is how the course template uses the word.
+**Pre-labelling disclosure:** No AI pre-labelled my data. I labelled all 198 posts in labels.csv myself. The note column marks 178 as 'pre-labelled' (my first labelling pass) and 20 as 'cold' (labelled later in a separate pass). Claude Code only displayed the 20 cold posts one at a time and wrote my typed label to the file; it never suggested a label.
 
 <!-- ═══════════════════════ UNIT 6 — THE TEST ═══════════════════════
 
