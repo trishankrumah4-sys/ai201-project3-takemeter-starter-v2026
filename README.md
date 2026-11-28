@@ -93,7 +93,7 @@ The Bills are one of those teams where the regular-season record doesn’t tell 
 <!-- Where you collected from, how you labelled, your counts, and three hard
      cases. -->
 
-**Where the posts came from:** 200 public posts from Bluesky (every `url` in `nfl_posts_labeled.csv` is on `bsky.app`), from 177 different accounts, posted between 21 September and 15 November 2026. `labels.csv` uses 198 of them, so 2 of the 200 aren't in it. Why those 2 were left out: TODO (Trisha). The search terms used to collect them: TODO (Trisha).
+**Where the posts came from:** 200 public posts from Bluesky (every `url` in `nfl_posts_labeled.csv` is on `bsky.app`), from 177 different accounts, posted between 21 September and 15 November 2026. `labels.csv` has 198 rows because 2 posts appeared twice in the collected data (posted by different accounts), so labels.csv keeps one copy of each. The search terms used to collect them: TODO (Trisha).
 
 **How I labelled them:** <!-- Cold first? Pre-labelled with AI and corrected?
 Say so plainly — the disclosure is required, not penalised. -->
